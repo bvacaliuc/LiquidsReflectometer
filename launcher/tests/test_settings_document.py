@@ -2345,12 +2345,15 @@ def test_the_readers_of_use_calc_theta_are_the_ones_d7_cleared():
     useCalcTheta tells them apart. These are its mentions in the library at dispatch (reader, writer or carrier,
     each read): nr_reduction_calc (the rule and three reads), web_report (prints it), new_reduction_from_template
     (copies it into a template), nr_reduction_config (the default) and the example scripts (writers). A new mention
-    changes this count: read it, and remove the canonicalisation it can see from D5, before updating the count."""
-    library = pathlib.Path(__file__).resolve().parents[2] / "src" / "lr_reduction"
+    changes this count: read it, and remove the canonicalisation it can see from D5, before updating the count.
+    The example scripts are in examples/ at the top of the repository, no longer in the package; they are counted
+    there."""
+    repository = pathlib.Path(__file__).resolve().parents[2]
     declarations = {"field_spec.py", "settings_document.py", "reduction_choices.py"}
     mentions = {
         path.name: count
-        for path in sorted(library.glob("*.py"))
+        for folder in (repository / "src" / "lr_reduction", repository / "examples")
+        for path in sorted(folder.glob("*.py"))
         if path.name not in declarations and (count := path.read_text().count("useCalcTheta"))
     }
     assert mentions == {
