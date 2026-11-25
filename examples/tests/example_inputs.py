@@ -31,7 +31,8 @@ INPUTS = {
     "example_direct_beam": {
         "example_direct_beam": _CD_ATTENUATION + nexus("IPTS-36119", 225318, 225319, 225320, 225321),
         "example_direct_beam_pixel_offset": _CD_ATTENUATION + nexus("IPTS-36119", 235850),
-        "example_direct_beam_with_cd_list": nexus("IPTS-36119", 231187, 231189, 231191),
+        "example_direct_beam_atten_as_logged": _CD_ATTENUATION + nexus("IPTS-36119", 226473, 226474, 226475, 226476),
+        "example_direct_beam_cd_list": _CD_ATTENUATION + nexus("IPTS-36119", 231187, 231189, 231191),
     },
     "example_nr_reduction": {
         "example_mean_theta_reduction": _DIRECT_CONFIG_36681,
@@ -60,15 +61,15 @@ INPUTS = {
         + files("IPTS-36119/shared/transmission/Aug2026", *(f"A{angle}_div5_Cd.txt" for angle in range(1, 7)))
         + nexus("IPTS-36119", 231035),
     },
+    "example_time_slices": {
+        "example_two_slices": _SETTINGS_JSON + _DB_36776 + nexus("IPTS-36776", 227164),
+        "example_five_slices": _SETTINGS_JSON + _DB_36776 + nexus("IPTS-36776", 227164),
+        "example_time_list": _SETTINGS_JSON + _DB_36776 + nexus("IPTS-36776", 227164),
+    },
     "example_nr_from_template": {
         "example_template_reduction": files(_SHARED, "test_template.xml") + _TEMPLATE_DB[:1] + _TEMPLATE_RUNS[:1],
         "example_template_reduction_3ang": files(_SHARED, "test_template_3ang.xml") + _TEMPLATE_DB + _TEMPLATE_RUNS,
         "example_template_reduction_new": files(_SHARED, "REFL_211029_template_new.xml") + _TEMPLATE_DB + _TEMPLATE_RUNS,
-    },
-    "example_time_slices": {
-        "example_slices_from_json_2": _FROM_JSON,
-        "example_slices_from_json_5": _FROM_JSON,
-        "example_times_from_json": _FROM_JSON,
     },
 }
 

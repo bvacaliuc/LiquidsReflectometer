@@ -49,5 +49,46 @@ def example_direct_beam_pixel_offset():
     return DB_out
 
 
+def example_direct_beam_atten_as_logged():
+    """A direct beam from runs whose Atten log needs no flip"""
+    db = Direct_Beam()
+    db.savepath = output_folder()  # Set the directory where you want to save the output
+    db.NEXUSpath = data_folder() / "IPTS-36119" / "nexus"  # Set the path to your Nexus file
+    db.Chop2_cut_fn = [2.077, -16818.0]
+    db.DTCcut = 1.25
+    db.DTCcut_config1 = 1.8
+    DB_out = db.create_db(run_list=[226473,226474,226475,226476], save_name='direct_beam_test_atten_as_logged.dat',
+                          plot=True, mu_file=cd_attenuation())
+    return DB_out
+
+
+def example_direct_beam_cd_list():
+    """Single runs with the Cd attenuator setting given for each, replacing the run's Atten log"""
+    db = Direct_Beam()
+    db.savepath = output_folder()  # Set the directory where you want to save the output
+    db.NEXUSpath = data_folder() / "IPTS-36119" / "nexus"  # Set the path to your Nexus file
+
+    db.DTCcut_config1 = 1.8
+
+    run_list = [231187]
+    DB_out = db.create_db(run_list=run_list, save_name='DB_231187_Cd_test.dat',
+                          plot=True, mu_file=cd_attenuation(), cd_list=[[1, 0, 0, 0]])
+
+
+    run_list = [231189]
+    DB_out = db.create_db(run_list=run_list, save_name='DB_231189_Cd_test.dat',
+                          plot=True, mu_file=cd_attenuation(), cd_list=[[0, 1, 0, 0]])
+
+    run_list = [231191]
+    DB_out = db.create_db(run_list=run_list, save_name='DB_231191_Cd_test.dat',
+                          plot=True, mu_file=cd_attenuation(), cd_list=[[1, 0, 0, 0]])
+    return DB_out
+
+
 if __name__ == '__main__':
-    run_examples([example_direct_beam, example_direct_beam_pixel_offset])
+    run_examples([
+        example_direct_beam_atten_as_logged,
+        example_direct_beam,
+        example_direct_beam_pixel_offset,
+        example_direct_beam_cd_list,
+    ])
