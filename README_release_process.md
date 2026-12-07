@@ -22,8 +22,8 @@ Tags are named `exp<version>`; versioningit strips the `exp` prefix to get the p
 
 | tag            | package version | conda label |
 |----------------|-----------------|-------------|
-| `exp3.1.0rc1`  | `3.1.0rc1`      | `exp-qa`    |
-| `exp3.1.0`     | `3.1.0`         | `exp`       |
+| `exp3.1.2rc2`  | `3.1.2rc2`      | `exp-qa`    |
+| `exp3.1.2`     | `3.1.2`         | `exp`       |
 
 - Use the full three-component form, `exp<major>.<minor>.<patch>` and `exp<major>.<minor>.<patch>rc<n>`.
 - The exp line starts at 3.x so its versions sort above the `2.10.0.dev` builds already on the `exp` label.
@@ -36,6 +36,17 @@ before the tag.
 
 ## Marking a release candidate
 
+### 0. Set the remote to the branch that represents the neutrons repository
+
+The rest of these instructions refer to the remote via an environment variable
+to assist in generalizing the instructions and reduce errors.
+
+```bash
+REMOTE=origin
+QA_TAG=exp3.1.2rc2
+PROD_TAG=${QA_TAG//rc*} # exp3.1.2
+```
+
 ### 1. Sync `exp-next` with the remote
 
 ```bash
@@ -47,9 +58,9 @@ git pull  # expect no local changes, but will prompt for merge if there are
 ### 2. Make sure `exp-qa` and `exp` are already in `exp-next`
 
 ```bash
-git merge --no-edit origin/exp-qa
-git merge --no-edit origin/exp
-git diff origin/exp-next   # expect no output, unless hotfix on exp-qa or exp was pushed
+git merge --no-edit ${REMOTE}/exp-qa
+git merge --no-edit ${REMOTE}/exp
+git diff ${REMOTE}/exp-next   # expect no output, unless hotfix on exp-qa or exp was pushed
 ```
 
 Both merges should answer `Already up to date`. If they did not, push `exp-next`: `git push -u`
@@ -59,8 +70,8 @@ Both merges should answer `Already up to date`. If they did not, push `exp-next`
 ```bash
 git checkout exp-qa
 git pull
-git merge --ff-only origin/exp-next
-git push origin exp-qa
+git merge --ff-only ${REMOTE}/exp-next
+git push ${REMOTE} exp-qa
 ```
 
 ### 4. Tag and create the pre-release
@@ -68,21 +79,20 @@ git push origin exp-qa
 Either let the GitHub release create the tag:
 
 ```bash
-gh release create exp3.1.0rc1 --title "exp3.1.0rc1" \
-  --target exp-qa --generate-notes --prerelease
+gh release create ${QA_TAG} --title "${QA_TAG}" --target exp-qa --generate-notes --prerelease
 ```
 
 or tag manually and push the tag:
 
 ```bash
-git tag exp3.1.0rc1
-git push origin exp3.1.0rc1
+git tag ${QA_TAG}
+git push ${REMOTE} ${QA_TAG}
 ```
 
-In the GitHub UI: Releases → Draft a new release → tag `exp3.1.0rc1`, target `exp-qa`,
+In the GitHub UI: Releases → Draft a new release → tag `${QA_TAG}`, target `exp-qa`,
 Generate release notes, check **Set as a pre-release**, Publish.
 
-The tag push runs the workflow, builds `lr_reduction 3.1.0rc1`, and publishes it to Anaconda under the `exp-qa` label.
+The tag push runs the workflow, builds `lr_reduction ${QA_TAG##exp}`, and publishes it to Anaconda under the `exp-qa` label.
 
 ## Marking a release
 
@@ -99,28 +109,27 @@ git pull
 ### 2. Fast-forward `exp` to the release candidate and push
 
 ```bash
-git merge --ff-only exp3.1.0rc1
-git push origin exp
+git merge --ff-only ${QA_TAG}
+git push ${REMOTE} exp
 ```
 
 ### 3. Tag and create the release
 
 ```bash
-gh release create exp3.1.0 --title "exp3.1.0" \
-  --target exp --generate-notes --latest=false
+gh release create ${PROD_TAG} --title "${PROD_TAG}" --target exp --generate-notes --latest=false
 ```
 
 or manually:
 
 ```bash
-git tag exp3.1.0
-git push origin exp3.1.0
+git tag ${PROD_TAG}
+git push ${REMOTE} ${PROD_TAG}
 ```
 
 In the GitHub UI, target `exp` and leave **Set as the latest release** unchecked so the production
 line's release stays the repository's "Latest". This is important since `exp` is the **Experimental** deployment set.
 
-The tag push builds `lr_reduction 3.1.0` and publishes it under the `exp` label.
+The tag push builds `lr_reduction ${PROD_TAG##exp}` and publishes it under the `exp` label.
 
 ## Anaconda labels
 
@@ -139,7 +148,7 @@ default-tag = "0.0.1"
 match = ["exp[0-9]*"]      # only exp<version> tags; v* and exp-review-* tags are ignored
 
 [tool.versioningit.tag2version]
-rmprefix = "exp"           # exp3.1.0rc1 -> 3.1.0rc1
+rmprefix = "exp"           # ${QA_TAG} -> ${QA_TAG##exp} - version without exp prefix
 
 [tool.versioningit.next-version]
 method = "minor"
