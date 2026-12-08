@@ -46,7 +46,7 @@ class Direct_Beam:  # noqa: N801 -- public API name; rename deferred (imported b
         self.dMod=15500                   # moderator-to-detector distance
         self.t0=[0.114,0.0295]            # for a linear fit to emission time as a function of lambda: t0[0]+t0[1]*Lambda=emission time
         self.y_ROI = [130,170]            # y pixels to include in the direct beam spectrum
-        self.low_res = [75,190]           # x pixels to include in the direct beam spectrum
+        self.low_res = [50,250]           # x pixels to include in the direct beam spectrum
         self.n_y = 304
         self.n_x = 256
         self.tofbin=50
@@ -175,7 +175,7 @@ class Direct_Beam:  # noqa: N801 -- public API name; rename deferred (imported b
             roi_mask = (ypix >= self.y_ROI[0]) & (ypix < self.y_ROI[1])
             y_crop = y_tof_corr[roi_mask, :]
             I = np.sum(y_crop, axis=0)
-            E = np.sum(error_array_corr[roi_mask, :], axis=0)
+            E = np.sqrt(np.sum(error_array_corr[roi_mask, :]**2, axis=0))
 
             # TODO: can this be outside the loop, but need the time.
             if mu_file is None:

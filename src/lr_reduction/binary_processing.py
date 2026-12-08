@@ -36,6 +36,12 @@ def convert_to_binary(fname, lowres, collapse_x = True, tofbin=50, tofmax=100000
     # Example using the h5py to extract info as can be easier to manipulate that mantid wksp
     e_offset, event_id, error_event_offset, pcharge, cPc, log_values = load_and_extract(fname, start_times=start_times, end_times=end_times)
 
+    pGood=len(cPc[cPc != 0])
+    logger.info(f'pGood {pGood}')
+    logger.info(f'number events {len(e_offset)}')
+    if pGood < 1:
+        logger.warning('There are no good counts in this run.')
+
     if not np.any(cPc != 0):
         raise ValueError(f"No proton charge in {Path(fname).name}{describe_windows(start_times, end_times)}: "
                          "nothing to reduce")
@@ -389,7 +395,9 @@ def get_log_values(fname):
 
     # TODO: Test these!!
     try:
-        atten_menu = np.array(f['entry/DASlogs/BL4B:Actuator:Menu/value'][0])
+        # NB: using the alias for the actuator 'menu' value that arrived 2026-03
+        # a recent logic fix to have the menu track the actual position in 2026-10 (same alias)
+        atten_menu = np.array(f['entry/DASlogs/actuator/value'][0])
         atten_lookup = {0: [0,0,0,0],
                         1: [1,0,0,0],
                         2: [0,1,0,0],
@@ -410,6 +418,8 @@ def get_log_values(fname):
         log_values['Atten'] = np.array(atten_lookup.get(float(atten_menu)))
 
     except:
+        # NB: *choosing* to leave the "inverted" actuators PVs since they are present
+        # since 2024-07 while the fixed actuators and aliases only arrived 2026-03
         Att1 = np.array(f['entry/DASlogs/BL4B:Actuator:50MRb/average_value'][0])
         Att2 = np.array(f['entry/DASlogs/BL4B:Actuator:100MRb/average_value'][0])
         Att3 = np.array(f['entry/DASlogs/BL4B:Actuator:200MRb/average_value'][0])
